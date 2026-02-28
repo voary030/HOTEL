@@ -1,0 +1,3 @@
+com\hotel\frontoffice\FrontOfficeApplication.class
+com\hotel\frontoffice\controller\ReservationFrontController.class
+com\hotel\frontoffice\controller\HomeController.class

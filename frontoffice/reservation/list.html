@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Réservations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Filtres */
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .filter-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.9rem;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        /* Tableau */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #e1e8ed;
+            transition: background 0.2s;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        td {
+            padding: 15px 12px;
+            font-size: 0.95rem;
+            color: #2c3e50;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge-info {
+            background: #e8f4fd;
+            color: #3498db;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #28a745;
+        }
+        
+        /* État vide */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #95a5a6;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        /* Chargement */
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e1e8ed;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Stats */
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .stat-card .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-form {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Message d'erreur */
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mes Réservations</h1>
+            <p>Consultez et gérez vos réservations d'hôtel</p>
+        </div>
+        
+        <div class="content">
+            <!-- Message d'erreur -->
+            <div class="error-message" id="errorMessage"></div>
+            
+            <!-- Section Filtres -->
+            <div class="filter-section">
+                <h3>Recherche Multi-critères</h3>
+                <form class="filter-form" id="filterForm">
+                    <div class="filter-group">
+                        <label for="clientId">Client</label>
+                        <select id="clientId" required>
+                            <option value="">-- Sélectionner un client --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="dateResa">Date de Réservation</label>
+                        <input type="date" id="dateResa" placeholder="JJ/MM/AAAA">
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-primary">
+                            Rechercher
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                            Réinitialiser
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Statistiques -->
+            <div class="stats-bar" id="statsBar" style="display: none;">
+                <div class="stat-card">
+                    <div class="number" id="totalReservations">0</div>
+                    <div class="label">Total Réservations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="totalPersonnes">0</div>
+                    <div class="label">Total Personnes</div>
+                </div>
+            </div>
+            
+            <!-- Zone de chargement -->
+            <div class="loading" id="loadingState" style="display: none;">
+                <div class="spinner"></div>
+                <p>Chargement des réservations...</p>
+            </div>
+            
+            <!-- Tableau des réservations -->
+            <div class="table-container" id="tableContainer" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Réservation</th>
+                            <th>Date Réservation</th>
+                            <th>Date/Heure Arrivée</th>
+                            <th>Hôtel</th>
+                            <th>Aéroport</th>
+                            <th>Nb Personnes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservationsBody">
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- État vide -->
+            <div class="empty-state" id="emptyState">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <h3>Aucune réservation trouvée</h3>
+                <p>Sélectionnez un client pour voir ses réservations</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Configuration de l'API Back-Office
+        const API_BASE_URL = 'http://localhost:8082'; // Tomcat sur port 8082
+        
+        // Éléments DOM
+        const filterForm = document.getElementById('filterForm');
+        const clientSelect = document.getElementById('clientId');
+        const dateResaInput = document.getElementById('dateResa');
+        const loadingState = document.getElementById('loadingState');
+        const tableContainer = document.getElementById('tableContainer');
+        const emptyState = document.getElementById('emptyState');
+        const reservationsBody = document.getElementById('reservationsBody');
+        const statsBar = document.getElementById('statsBar');
+        const errorMessage = document.getElementById('errorMessage');
+        
+        // Charger les clients au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            loadClients();
+        });
+        
+        // Charger la liste des clients
+        async function loadClients() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/clients`);
+                if (!response.ok) throw new Error('Erreur lors du chargement des clients');
+                
+                const clients = await response.json();
+                
+                clients.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.idClient;
+                    const nomComplet = client.personne ? 
+                        `${client.personne.prenom} ${client.personne.nom}` : 
+                        client.idClient;
+                    option.textContent = nomComplet;
+                    clientSelect.appendChild(option);
+                });
+            } catch (error) {
+                showError('Impossible de charger la liste des clients: ' + error.message);
+            }
+        }
+        
+        // Rechercher les réservations
+        filterForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const clientId = clientSelect.value;
+            if (!clientId) {
+                showError('Veuillez sélectionner un client');
+                return;
+            }
+            
+            await searchReservations(clientId, dateResaInput.value);
+        });
+        
+        // Fonction de recherche
+        async function searchReservations(clientId, dateResa) {
+            showLoading();
+            hideError();
+            
+            try {
+                let url = `${API_BASE_URL}/api/reservation/${clientId}`;
+                
+                // Si une date est spécifiée, utiliser l'endpoint avec filtre
+                if (dateResa) {
+                    url = `${API_BASE_URL}/api/reservation/${clientId}/filter?dateResa=${dateResa}`;
+                }
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Erreur lors de la recherche');
+                
+                const reservations = await response.json();
+                displayReservations(reservations);
+            } catch (error) {
+                showError('Erreur lors de la recherche: ' + error.message);
+                hideLoading();
+                showEmptyState();
+            }
+        }
+        
+        // Afficher les réservations
+        function displayReservations(reservations) {
+            hideLoading();
+            
+            if (reservations.length === 0) {
+                showEmptyState();
+                statsBar.style.display = 'none';
+                return;
+            }
+            
+            // Masquer l'état vide et afficher le tableau
+            emptyState.style.display = 'none';
+            tableContainer.style.display = 'block';
+            statsBar.style.display = 'flex';
+            
+            // Calculer les statistiques
+            let totalPersonnes = 0;
+            reservations.forEach(r => totalPersonnes += r.nombrePersonne || 0);
+            
+            document.getElementById('totalReservations').textContent = reservations.length;
+            document.getElementById('totalPersonnes').textContent = totalPersonnes;
+            
+            // Remplir le tableau
+            reservationsBody.innerHTML = '';
+            
+            reservations.forEach(reservation => {
+                const tr = document.createElement('tr');
+                
+                const hotelNom = reservation.hotel ? reservation.hotel.nomHotel : '-';
+                const aeroportNom = reservation.aeroport ? reservation.aeroport.nom : '-';
+                
+                tr.innerHTML = `
+                    <td><span class="badge badge-info">${reservation.idResa}</span></td>
+                    <td>${formatDate(reservation.dateResa)}</td>
+                    <td>${formatDateTime(reservation.dateHeureArrivee)}</td>
+                    <td><strong>${hotelNom}</strong></td>
+                    <td>${aeroportNom}</td>
+                    <td><span class="badge badge-success">${reservation.nombrePersonne} pers.</span></td>
+                `;
+                
+                reservationsBody.appendChild(tr);
+            });
+        }
+        
+        // Formater une date
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+        
+        // Formater date et heure
+        function formatDateTime(dateTimeStr) {
+            if (!dateTimeStr) return '-';
+            const date = new Date(dateTimeStr);
+            return date.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Réinitialiser les filtres
+        function resetFilters() {
+            filterForm.reset();
+            tableContainer.style.display = 'none';
+            statsBar.style.display = 'none';
+            emptyState.style.display = 'block';
+            emptyState.querySelector('h3').textContent = 'Aucune réservation trouvée';
+            emptyState.querySelector('p').textContent = 'Sélectionnez un client pour voir ses réservations';
+            hideError();
+        }
+        
+        // Afficher le chargement
+        function showLoading() {
+            loadingState.style.display = 'block';
+            tableContainer.style.display = 'none';
+            emptyState.style.display = 'none';
+        }
+        
+        // Masquer le chargement
+        function hideLoading() {
+            loadingState.style.display = 'none';
+        }
+        
+        // Afficher l'état vide
+        function showEmptyState() {
+            emptyState.style.display = 'block';
+            tableContainer.style.display = 'none';
+            emptyState.querySelector('h3').textContent = 'Aucune réservation trouvée';
+            emptyState.querySelector('p').textContent = 'Aucune réservation ne correspond à vos critères de recherche';
+        }
+        
+        // Afficher une erreur
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+        
+        // Masquer l'erreur
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

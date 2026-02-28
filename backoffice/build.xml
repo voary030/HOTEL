@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="hotel-backoffice" default="war" basedir=".">
+    
+    <!-- Configuration des propriétés -->
+    <property name="src.dir" value="${basedir}"/>
+    <property name="web.dir" value="${basedir}/webapp"/>
+    <property name="build.dir" value="${basedir}/build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="lib.dir" value="${web.dir}/WEB-INF/lib"/>
+    <property name="dist.dir" value="${basedir}/dist"/>
+    <property name="app.name" value="hotel-backoffice"/>
+    
+    <!-- Définir le classpath -->
+    <path id="compile.classpath">
+        <fileset dir="${lib.dir}">
+            <include name="*.jar"/>
+        </fileset>
+        <!-- Ajouter Tomcat/Servlet API -->
+        <fileset dir="${env.CATALINA_HOME}/lib" erroronmissingdir="false">
+            <include name="servlet-api.jar"/>
+            <include name="jsp-api.jar"/>
+        </fileset>
+    </path>
+    
+    <!-- Nettoyer les fichiers de build -->
+    <target name="clean" description="Nettoyer les fichiers de build">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+    
+    <!-- Créer les répertoires nécessaires -->
+    <target name="init" depends="clean">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+    
+    <!-- Compiler les sources Java -->
+    <target name="compile" depends="init" description="Compiler les sources Java">
+        <echo message="Compilation des sources..."/>
+        <javac srcdir="${src.dir}" 
+               destdir="${classes.dir}"
+               includeantruntime="false"
+               encoding="UTF-8"
+               source="17"
+               target="17">
+            <classpath refid="compile.classpath"/>
+            <include name="**/*.java"/>
+            <exclude name="build/**"/>
+            <exclude name="dist/**"/>
+            <exclude name="webapp/**"/>
+        </javac>
+        <echo message="Compilation terminée avec succès!"/>
+    </target>
+    
+    <!-- Créer le fichier WAR -->
+    <target name="war" depends="compile" description="Créer le fichier WAR">
+        <echo message="Création du fichier WAR..."/>
+        
+        <!-- Créer le WAR -->
+        <war destfile="${dist.dir}/${app.name}.war" webxml="${web.dir}/WEB-INF/web.xml">
+            <!-- Ajouter les classes compilées -->
+            <classes dir="${classes.dir}"/>
+            
+            <!-- Ajouter les fichiers JSP et autres ressources web -->
+            <fileset dir="${web.dir}">
+                <exclude name="WEB-INF/web.xml"/>
+                <exclude name="WEB-INF/classes/**"/>
+            </fileset>
+            
+            <!-- Copier les classes dans WEB-INF/classes -->
+            <webinf dir="${build.dir}">
+                <include name="classes/**"/>
+            </webinf>
+        </war>
+        
+        <echo message="Fichier WAR créé: ${dist.dir}/${app.name}.war"/>
+    </target>
+    
+    <!-- Déployer sur Tomcat -->
+    <target name="deploy" depends="war" description="Déployer sur Tomcat">
+        <echo message="Déploiement sur Tomcat..."/>
+        
+        <!-- Vérifier que CATALINA_HOME est défini -->
+        <fail unless="env.CATALINA_HOME" 
+              message="La variable CATALINA_HOME n'est pas définie. Définissez-la ou utilisez -Dcatalina.home=/chemin/vers/tomcat"/>
+        
+        <!-- Copier le WAR dans webapps de Tomcat -->
+        <copy file="${dist.dir}/${app.name}.war" 
+              todir="${env.CATALINA_HOME}/webapps" 
+              overwrite="true"/>
+        
+        <echo message="Déploiement terminé! Fichier copié dans ${env.CATALINA_HOME}/webapps"/>
+        <echo message="L'application sera disponible sur: http://localhost:8082/${app.name}"/>
+    </target>
+    
+    <!-- Déploiement personnalisé -->
+    <target name="deploy-custom" depends="war" description="Déployer vers un répertoire personnalisé">
+        <input message="Chemin vers le répertoire webapps de Tomcat:"
+               addproperty="tomcat.webapps"/>
+        
+        <copy file="${dist.dir}/${app.name}.war" 
+              todir="${tomcat.webapps}" 
+              overwrite="true"/>
+        
+        <echo message="Déploiement terminé dans ${tomcat.webapps}"/>
+    </target>
+    
+    <!-- Build complet -->
+    <target name="all" depends="clean,compile,war" description="Build complet">
+        <echo message="Build complet terminé!"/>
+    </target>
+    
+</project>

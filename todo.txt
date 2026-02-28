@@ -1,0 +1,127 @@
+## Sprint 1 : Insertion de Reservation et liste de Reservation pour un client.\
+
+## Liste des Membres:
+- ETU003659 (TL)
+- ETU003248 (Dev)
+- ETU003301 (Dev)
+
+#Back-Office (framework que j'ai creer deja dedans ):
+    # Affichage: Reservation/insert.jsp
+        - creation de page pour Insertion de Reservation.
+            . champ formulaire : 
+                date Reservation.
+                date et heure arrivee du client.
+                selection (recherche) d'hotel.
+                nombre de personne pour la Reservation.
+            . bouton submit pour enregistrer.
+        - ajout de css minimaliste.
+    # Base: creation des tables necessaires.
+
+CREATE TABLE genres(
+   id_genre VARCHAR(50) ,
+   libelle VARCHAR(50) ,
+   code VARCHAR(50) ,
+   created_at DATE,
+   PRIMARY KEY(id_genre)
+);
+
+CREATE TABLE personnes(
+   id_personne VARCHAR(50) ,
+   nom VARCHAR(50) ,
+   prenom VARCHAR(50) ,
+   date_naissance DATE,
+   id_genre VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_personne),
+   FOREIGN KEY(id_genre) REFERENCES genres(id_genre)
+);
+
+CREATE TABLE regions(
+   id_region VARCHAR(50) ,
+   nom_region VARCHAR(50) ,
+   code VARCHAR(50) ,
+   PRIMARY KEY(id_region)
+);
+
+CREATE TABLE villes(
+   id_ville VARCHAR(50) ,
+   nom_ville VARCHAR(50) ,
+   code VARCHAR(50) ,
+   id_region VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_ville),
+   FOREIGN KEY(id_region) REFERENCES regions(id_region)
+);
+
+CREATE TABLE aeroports(
+   id_aeroport VARCHAR(50) ,
+   nom VARCHAR(50) ,
+   id_ville VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_aeroport),
+   FOREIGN KEY(id_ville) REFERENCES villes(id_ville)
+);
+
+CREATE TABLE users(
+   id_user VARCHAR(50) ,
+   username VARCHAR(50) ,
+   password VARCHAR(50) ,
+   created_at TIMESTAMP,
+   type_user INTEGER,
+   id_personne VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_user),
+   FOREIGN KEY(id_personne) REFERENCES personnes(id_personne)
+);
+
+CREATE TABLE clients(
+   id_client VARCHAR(50) ,
+   created_at TIMESTAMP,
+   id_personne VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_client),
+   UNIQUE(id_personne),
+   FOREIGN KEY(id_personne) REFERENCES personnes(id_personne)
+);
+
+CREATE TABLE hotels(
+   id_hotel VARCHAR(50) ,
+   nom_hotel VARCHAR(50) ,
+   created_at TIMESTAMP,
+   id_ville VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_hotel),
+   FOREIGN KEY(id_ville) REFERENCES villes(id_ville)
+);
+
+CREATE TABLE reservations(
+   id_resa VARCHAR(50) ,
+   nombre_personne INTEGER,
+   date_resa DATE,
+   date_heure_arrivee TIMESTAMP,
+   id_aeroport VARCHAR(50)  NOT NULL,
+   id_hotel VARCHAR(50)  NOT NULL,
+   id_client VARCHAR(50)  NOT NULL,
+   PRIMARY KEY(id_resa),
+   FOREIGN KEY(id_aeroport) REFERENCES aeroports(id_aeroport),
+   FOREIGN KEY(id_hotel) REFERENCES hotels(id_hotel),
+   FOREIGN KEY(id_client) REFERENCES clients(id_client)
+);
+
+    - script d'insertion d'un hotel. (sans Affichage)
+
+    #Metier:
+        - creation des class necessaires avec les attributs avec contructeur.
+            reservations, hotel, client, user, aeroport, ville, region, personne, genre.
+        - creation fonction save(Connection c) dans la class reservation.
+        - creation controller exposer en api (json) pour l'affichage de reservation dans le front Office.
+            . /api/reservation/{idClient}
+                return List<Reservation> getAllResaByClientID(clientId);
+            Pour recuperer la liste des reservations avec filtres par date.
+            - /api/reservation/{idClient}/dateResa=?
+                return List<Reservation> getAllResaByClientIDAndDate(clientId, dateResa);
+
+#Front-Office(spring MVC juste frontend qui utilise api venant de backoffice):
+    #Affichage: creation de page pour afficher la liste de reservation d'un client.
+        /reservation/list.html
+        - ajout recherche multi-critere (date reservation)
+        - tableau de liste des reservation.
+        -bouton pour valider les recherche.
+
+    #Base:
+    #Metier:
+        - creation de controller pour recuperer la liste des reservation du client via api.
